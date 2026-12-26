@@ -625,14 +625,29 @@
             <span class="step-num">2</span>
             <h2 class="section-title">Detail Cuti</h2>
           </div>
-          <div class="field">
-            <label for="jenisCuti">Jenis Cuti <span class="req">*</span></label>
-            <select id="jenisCuti" required>
-              <option value="Cuti Tahunan">Cuti Tahunan</option>
-              <option value="Cuti Sakit">Cuti Sakit</option>
-              <option value="Cuti Melahirkan">Cuti Melahirkan</option>
-              <option value="Izin Khusus">Izin Khusus</option>
-            </select>
+          <div class="grid-2">
+            <div class="field">
+              <label for="jenisCuti">Jenis Cuti <span class="req">*</span></label>
+              <select id="jenisCuti" required>
+                <option value="Cuti Tahunan">Cuti Tahunan</option>
+                <option value="Cuti Sakit">Cuti Sakit</option>
+                <option value="Cuti Melahirkan">Cuti Melahirkan</option>
+                <option value="Izin Khusus">Izin Khusus</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="hariLibur">Hari Libur Rutin <span class="req">*</span></label>
+              <select id="hariLibur" required>
+                <option value="" selected disabled>Pilih hari libur rutin</option>
+                <option value="SENIN">Senin</option>
+                <option value="SELASA">Selasa</option>
+                <option value="RABU">Rabu</option>
+                <option value="KAMIS">Kamis</option>
+                <option value="JUMAT">Jumat</option>
+                <option value="SABTU">Sabtu</option>
+                <option value="MINGGU">Minggu</option>
+              </select>
+            </div>
           </div>
           <div class="grid-2">
             <div class="field">
@@ -753,6 +768,25 @@
     const ALLOWED_MIMES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
     const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
+    const DAY_MAP = {
+      MINGGU: 0,
+      SENIN: 1,
+      SELASA: 2,
+      RABU: 3,
+      KAMIS: 4,
+      JUMAT: 5,
+      SABTU: 6
+    };
+    const DAY_LABELS = {
+      SENIN: 'Senin',
+      SELASA: 'Selasa',
+      RABU: 'Rabu',
+      KAMIS: 'Kamis',
+      JUMAT: 'Jumat',
+      SABTU: 'Sabtu',
+      MINGGU: 'Minggu'
+    };
+
     let holidaySet = new Set();
     let selectedAttachment = null;
     let lastSubmitted = null;
@@ -785,6 +819,11 @@
     function safeHref(url) {
       const s = String(url || '').trim();
       return /^https?:\/\//i.test(s) ? s : '';
+    }
+
+    function formatHariLiburLabel(val) {
+      const v = String(val || '').trim().toUpperCase();
+      return DAY_LABELS[v] ? `Setiap ${DAY_LABELS[v]}` : '-';
     }
 
     function showToast(msg) {
@@ -882,10 +921,11 @@
       }
     }
 
-    // Duration calculator
+    // Duration calculator (skema 6 hari kerja + libur rutin 7 hari)
     function updateDurationPreview() {
       const start = el('tglMulai').value;
       const end = el('tglSelesai').value;
+      const hariLibur = String(el('hariLibur').value || '').trim().toUpperCase();
       const box = el('durationBox');
       const jenis = el('jenisCuti').value;
       const sickNote = el('sickNote');
@@ -901,18 +941,24 @@
         box.textContent = 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.';
         return -1;
       }
+      if (!Object.prototype.hasOwnProperty.call(DAY_MAP, hariLibur)) {
+        box.className = 'duration-box error';
+        box.textContent = 'Pilih hari libur rutin terlebih dahulu untuk menghitung durasi cuti.';
+        return 0;
+      }
 
+      const offDayDow = DAY_MAP[hariLibur];
       const cur = parseYMD(start);
       const limit = parseYMD(end);
       let workDays = 0;
-      let weekends = 0;
+      let routineOff = 0;
       let holidays = 0;
 
       while (cur.getTime() <= limit.getTime()) {
         const dow = cur.getDay();
         const key = toYMD(cur);
-        if (dow === 0 || dow === 6) {
-          weekends++;
+        if (dow === offDayDow) {
+          routineOff++;
         } else if (holidaySet.has(key)) {
           holidays++;
         } else {
@@ -923,12 +969,12 @@
 
       if (workDays === 0) {
         box.className = 'duration-box error';
-        box.textContent = 'Rentang tanggal yang dipilih hanya berisi akhir pekan / hari libur nasional.';
+        box.textContent = 'Rentang tanggal yang dipilih hanya berisi hari libur rutin / hari libur nasional.';
         return 0;
       }
 
       const excludedParts = [];
-      if (weekends > 0) excludedParts.push(`${weekends} hari akhir pekan`);
+      if (routineOff > 0) excludedParts.push(`${routineOff} hari libur rutin (${DAY_LABELS[hariLibur]})`);
       if (holidays > 0) excludedParts.push(`${holidays} hari libur nasional`);
       const detail = excludedParts.length
         ? `${excludedParts.join(' & ')} tidak dihitung`
@@ -957,6 +1003,7 @@
       updateDurationPreview();
     });
     el('tglSelesai').addEventListener('change', updateDurationPreview);
+    el('hariLibur').addEventListener('change', updateDurationPreview);
     el('jenisCuti').addEventListener('change', updateDurationPreview);
     el('alasan').addEventListener('input', () => {
       el('charCount').textContent = `${el('alasan').value.trim().length} karakter`;
@@ -1038,6 +1085,7 @@
       const email = el('email').value.trim().toLowerCase();
       const unit = el('unit').value.trim();
       const jenis_cuti = el('jenisCuti').value;
+      const hari_libur = String(el('hariLibur').value || '').trim().toUpperCase();
       const tgl_mulai = el('tglMulai').value;
       const tgl_selesai = el('tglSelesai').value;
       const alasan = el('alasan').value.trim();
@@ -1046,13 +1094,27 @@
       if (nama.length < 2) return showAlert('formAlert', 'Nama lengkap wajib diisi.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert('formAlert', 'Format email tidak valid.');
       if (!unit) return showAlert('formAlert', 'Unit / Divisi wajib diisi.');
+      if (!Object.prototype.hasOwnProperty.call(DAY_MAP, hari_libur)) {
+        return showAlert('formAlert', 'Pilih hari libur rutin terlebih dahulu (Senin s.d. Minggu).');
+      }
       if (!tgl_mulai || !tgl_selesai) return showAlert('formAlert', 'Pilih tanggal mulai dan selesai cuti.');
       if (alasan.length < 5) return showAlert('formAlert', 'Alasan pengajuan minimal 5 karakter.');
 
       const workDays = updateDurationPreview();
       if (workDays <= 0) return showAlert('formAlert', 'Periksa kembali rentang tanggal cuti (minimal 1 hari kerja).');
 
-      const payload = { action: 'submit', website, nama, email, unit, jenis_cuti, tgl_mulai, tgl_selesai, alasan };
+      const payload = {
+        action: 'submit',
+        website,
+        nama,
+        email,
+        unit,
+        jenis_cuti,
+        hari_libur,
+        tgl_mulai,
+        tgl_selesai,
+        alasan
+      };
       if (selectedAttachment) {
         payload.attachment = {
           base64: selectedAttachment.base64,
@@ -1070,6 +1132,7 @@
           nama,
           unit,
           jenis_cuti,
+          hari_libur: res.hari_libur || hari_libur,
           tgl_mulai: res.tgl_mulai || tgl_mulai,
           tgl_selesai: res.tgl_selesai || tgl_selesai,
           jumlah_hari_kerja: res.jumlah_hari_kerja
@@ -1080,6 +1143,7 @@
           <tr><td>Nama / Unit</td><td>${escapeHtml(nama)} (${escapeHtml(unit)})</td></tr>
           <tr><td>Email Notifikasi</td><td>${escapeHtml(email)}</td></tr>
           <tr><td>Jenis Cuti</td><td>${escapeHtml(jenis_cuti)}</td></tr>
+          <tr><td>Hari Libur Rutin</td><td>${escapeHtml(formatHariLiburLabel(lastSubmitted.hari_libur))}</td></tr>
           <tr><td>Tanggal</td><td class="tabular">${formatDateID(lastSubmitted.tgl_mulai)} s.d. ${formatDateID(lastSubmitted.tgl_selesai)}</td></tr>
           <tr><td>Durasi</td><td class="tabular">${res.jumlah_hari_kerja} hari kerja</td></tr>
           <tr><td>Status</td><td><span class="badge badge-PENDING">PENDING</span></td></tr>
@@ -1181,6 +1245,7 @@
           <table class="summary-table">
             <tr><td>Nama / Unit</td><td>${escapeHtml(d.nama)} (${escapeHtml(d.unit)})</td></tr>
             <tr><td>Jenis Cuti</td><td>${escapeHtml(d.jenis_cuti)}</td></tr>
+            ${d.hari_libur ? `<tr><td>Hari Libur Rutin</td><td>${escapeHtml(formatHariLiburLabel(d.hari_libur))}</td></tr>` : ''}
             <tr><td>Tanggal</td><td class="tabular">${formatDateID(d.tgl_mulai)} s.d. ${formatDateID(d.tgl_selesai)}</td></tr>
             <tr><td>Durasi</td><td class="tabular">${d.jumlah_hari_kerja} hari kerja</td></tr>
             <tr><td>Diajukan pada</td><td class="tabular">${escapeHtml(d.created_at || '-')}</td></tr>
