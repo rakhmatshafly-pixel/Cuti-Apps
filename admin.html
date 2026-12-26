@@ -444,6 +444,7 @@
       text-overflow: ellipsis;
     }
     .cal-more { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .cal-dot-row { display: none; }
     .cal-upcoming { padding: 16px; }
 
     /* SIDE DRAWER */
@@ -557,6 +558,7 @@
       .mobile-list { display: flex; }
       .cal-cell { min-height: 54px; padding: 4px; }
       .cal-event { display: none; }
+      .cal-more { display: none; }
       .cal-dot-row { display: flex; gap: 3px; flex-wrap: wrap; }
       .cal-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
       .toolbar-inputs { width: 100%; }
@@ -854,9 +856,21 @@
     function clearSession(msg) {
       state.token = '';
       state.adminUser = '';
+      state.items = [];
+      state.employees = [];
       sessionStorage.removeItem(TOKEN_KEY);
       sessionStorage.removeItem(USER_KEY);
       closeDrawer();
+      el('sheetLinkBtn').classList.add('hidden');
+      el('sheetLinkBtn').href = '#';
+      el('kpiPending').textContent = '-';
+      el('kpiApproved').textContent = '-';
+      el('kpiToday').textContent = '-';
+      el('kpiRejected').textContent = '-';
+      el('emailQuotaPill').textContent = 'Email: -';
+      renderRequests();
+      renderEmployees();
+      renderCalendar();
       el('appView').classList.add('hidden');
       el('loginView').classList.remove('hidden');
       if (msg) showLoginAlert(msg);
@@ -935,7 +949,7 @@
     el('refreshBtn').addEventListener('click', loadDashboardData);
     el('logoutBtn').addEventListener('click', async () => {
       try { await apiCall({ action: 'logout', token: state.token }); } catch {}
-      clearSession('');
+      if (state.token) clearSession('');
     });
 
     function populateUnitFilters() {
@@ -965,6 +979,9 @@
       card.addEventListener('click', () => {
         const target = card.dataset.jump;
         if (target === 'CALENDAR') return switchWorkspaceTab('calendar');
+        el('reqSearch').value = '';
+        el('reqUnitFilter').value = '';
+        el('reqMonthFilter').value = '';
         switchWorkspaceTab('requests');
         setStatusFilter(target);
       });
@@ -1164,7 +1181,7 @@
             <div class="cal-day tabular">${day}</div>
             ${hits.slice(0, 2).map(h => `<div class="cal-event">${escapeHtml(h.nama.split(' ')[0])}</div>`).join('')}
             ${hits.length > 2 ? `<div class="cal-more">+${hits.length - 2} lagi</div>` : ''}
-            ${hits.length > 0 ? `<div class="cal-dot-row hidden">${hits.map(() => `<span class="cal-dot"></span>`).join('')}</div>` : ''}
+            ${hits.length > 0 ? `<div class="cal-dot-row">${hits.map(() => `<span class="cal-dot"></span>`).join('')}</div>` : ''}
           </div>
         `;
       }
@@ -1173,11 +1190,6 @@
       for (let i = 0; i < rem; i++) html += `<div class="cal-cell other"></div>`;
 
       el('calGrid').innerHTML = html;
-
-      // Mobile dots visibility handled via JS match
-      if (window.innerWidth <= 720) {
-        el('calGrid').querySelectorAll('.cal-dot-row').forEach(r => r.classList.remove('hidden'));
-      }
 
       el('calListTitle').textContent = `Daftar Cuti Disetujui — ${MONTHS_FULL[m]} ${y}`;
       if (approvedInMonth.length === 0) {
@@ -1364,6 +1376,7 @@
         }
         await loadDashboardData();
       } catch (err) {
+        if (!state.token) return;
         alertBox.className = 'alert error';
         alertBox.textContent = err.message;
         setLoading(btn, false, 'Menyimpan...', 'Ya, Kirim');
