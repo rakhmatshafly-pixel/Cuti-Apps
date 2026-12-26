@@ -786,6 +786,15 @@
     const USER_KEY = 'hr_cuti_admin_user';
     const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const MONTHS_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const DAY_LABELS = {
+      SENIN: 'Senin',
+      SELASA: 'Selasa',
+      RABU: 'Rabu',
+      KAMIS: 'Kamis',
+      JUMAT: 'Jumat',
+      SABTU: 'Sabtu',
+      MINGGU: 'Minggu'
+    };
 
     const state = {
       token: sessionStorage.getItem(TOKEN_KEY) || '',
@@ -819,6 +828,11 @@
     function safeHref(url) {
       const s = String(url || '').trim();
       return /^https?:\/\//i.test(s) ? s : '';
+    }
+
+    function formatHariLiburLabel(val) {
+      const v = String(val || '').trim().toUpperCase();
+      return DAY_LABELS[v] ? `Setiap ${DAY_LABELS[v]}` : '-';
     }
 
     function formatDateID(ymd) {
@@ -1291,6 +1305,7 @@
 
         <table class="kv">
           <tr><td>Jenis Cuti</td><td>${escapeHtml(item.jenis_cuti)}</td></tr>
+          ${item.hari_libur ? `<tr><td>Hari Libur Rutin</td><td>${escapeHtml(formatHariLiburLabel(item.hari_libur))}</td></tr>` : ''}
           <tr><td>Tanggal</td><td class="tabular">${formatDateID(item.tgl_mulai)} s.d. ${formatDateID(item.tgl_selesai)}</td></tr>
           <tr><td>Durasi</td><td class="tabular">${item.jumlah_hari_kerja} hari kerja</td></tr>
           <tr><td>Diajukan pada</td><td class="tabular">${escapeHtml(item.created_at || '-')}</td></tr>
@@ -1386,39 +1401,4 @@
           catatan_admin: note
         });
         const label = state.pendingAction === 'APPROVED' ? 'disetujui' : 'ditolak';
-        closeDrawer();
-        if (res.emailSent === false && res.emailWarning) {
-          showToast(res.emailWarning, 'warn');
-        } else {
-          showToast(`Pengajuan ${res.id_pengajuan} ${label} & email terkirim.`);
-        }
-        await loadDashboardData();
-      } catch (err) {
-        if (!state.token) return;
-        alertBox.className = 'alert error';
-        alertBox.textContent = err.message;
-        setLoading(btn, false, 'Menyimpan...', 'Ya, Kirim');
-      }
-    }
-
-    function closeDrawer() {
-      el('drawerBackdrop').classList.remove('open');
-      el('detailDrawer').classList.remove('open');
-      el('detailDrawer').setAttribute('aria-hidden', 'true');
-      state.activeItem = null;
-      state.pendingAction = null;
-    }
-
-    el('drawerCloseBtn').addEventListener('click', closeDrawer);
-    el('drawerBackdrop').addEventListener('click', closeDrawer);
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeDrawer();
-    });
-
-    // Auto-restore session if token exists
-    if (state.token) {
-      enterDashboard();
-    }
-  </script>
-</body>
-</html>
+        closeDrawer
