@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Cuti HR — Pengajuan Cuti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0A192F;
+      --navy-light: #162B4D;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --primary-hover: #172B4D;
+      --amber-bg: #FEF3C7;
+      --amber-text: #92400E;
+      --amber-border: #FDE68A;
+      --green-bg: #D1FAE5;
+      --green-text: #065F46;
+      --green-border: #A7F3D0;
+      --red-bg: #FEE2E2;
+      --red-text: #991B1B;
+      --red-border: #FECACA;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .topbar {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 20px 16px 48px;
+    }
+    .topbar-inner {
+      max-width: 660px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #93C5FD;
+      margin-bottom: 4px;
+    }
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 2px;
+    }
+    .admin-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: #E2E8F0;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 7px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .admin-pill:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 660px;
+      margin: -28px auto 32px;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    /* Tab Switcher */
+    .tabs {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+    .tab-btn:not(.active):hover {
+      color: var(--text);
+      background: #F1F5F9;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .config-banner {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red-text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* Form Sections */
+    .section {
+      padding-bottom: 22px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section:last-of-type {
+      border-bottom: none;
+      margin-bottom: 16px;
+      padding-bottom: 4px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .req { color: #DC2626; }
+    .opt { color: var(--muted); font-weight: 500; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(10, 25, 47, 0.1);
+    }
+    textarea { resize: vertical; min-height: 88px; }
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Duration Box */
+    .duration-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: #334155;
+      display: none;
+    }
+    .duration-box.valid {
+      background: #EFF6FF;
+      border-color: #BFDBFE;
+      color: #1E3A8A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .duration-box.error {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+      display: block;
+    }
+    .duration-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    /* Conditional Note */
+    .sick-note {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #F8FAFC;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover {
+      border-color: var(--navy);
+      background: #F1F5F9;
+    }
+    .dropzone-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .dropzone-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .file-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .file-remove {
+      border: none;
+      background: transparent;
+      color: var(--red-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Honeypot */
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      opacity: 0;
+      pointer-events: none;
+      height: 0;
+      overflow: hidden;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--text);
+      border: 1px solid #CBD5E1;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #F1F5F9; }
+    .btn-sm { width: auto; padding: 8px 14px; font-size: 12.5px; }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Alerts */
+    .alert {
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert.error { display: block; background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red-text); }
+    .alert.warn { display: block; background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber-text); }
+
+    /* Success Card */
+    .success-view { display: none; text-align: center; }
+    .check-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--green-bg);
+      color: var(--green-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .code-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tracking-code {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--navy);
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      margin: 12px 0 18px;
+      font-size: 13.5px;
+    }
+    .summary-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .summary-table td:first-child { color: var(--muted); width: 38%; }
+    .summary-table td:last-child { font-weight: 600; color: var(--text); }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .badge-PENDING { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-APPROVED { background: var(--green-bg); color: var(--green-text); }
+    .badge-REJECTED { background: var(--red-bg); color: var(--red-text); }
+
+    /* Status Progress Bar */
+    .progress-wrap {
+      margin: 20px 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      position: relative;
+    }
+    .prog-step { text-align: center; position: relative; }
+    .prog-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      background: #E2E8F0;
+      color: #64748B;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .prog-step.done .prog-dot { background: var(--navy); color: #FFFFFF; }
+    .prog-step.approved .prog-dot { background: #059669; color: #FFFFFF; }
+    .prog-step.rejected .prog-dot { background: #DC2626; color: #FFFFFF; }
+    .prog-step.active .prog-dot { background: #D97706; color: #FFFFFF; }
+    .prog-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .prog-step.done .prog-label,
+    .prog-step.active .prog-label,
+    .prog-step.approved .prog-label,
+    .prog-step.rejected .prog-label { color: var(--text); }
+
+    .note-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--navy);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-top: 10px;
+      text-align: left;
+    }
+    .status-result { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(10, 25, 47, 0.25);
+      transform: translateY(80px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1000;
+      max-width: calc(100vw - 40px);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 18px 16px 28px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    footer a { color: var(--navy); font-weight: 600; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 580px) {
+      .grid-2, .action-row { grid-template-columns: 1fr; }
+      .card { padding: 18px; }
+      .brand-title { font-size: 19px; }
+      .topbar { padding-bottom: 42px; }
+      .tracking-code { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="brand-eyebrow" id="brandEyebrow">Self-Service</div>
+        <h1 class="brand-title" id="brandTitle">Portal Cuti HR</h1>
+        <p class="brand-sub" id="brandSub">Pengajuan &amp; Persetujuan Cuti Pegawai</p>
+      </div>
+      <a href="admin.html" class="admin-pill">Portal Admin →</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="config-banner" id="configBanner">
+      <strong>Konfigurasi belum selesai:</strong> buka file <code>config.js</code> dan isi <code>API_URL</code> dengan URL Google Apps Script (berakhiran <code>/exec</code>).
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabApplyBtn" role="tab" aria-selected="true">Ajukan Cuti</button>
+      <button type="button" class="tab-btn" id="tabStatusBtn" role="tab" aria-selected="false">Cek Status</button>
+    </div>
+
+    <!-- PANEL 1: AJUKAN CUTI -->
+    <section class="card" id="panelApply">
+      <form id="leaveForm" novalidate>
+        <div class="alert" id="formAlert"></div>
+
+        <!-- Honeypot -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <!-- Blok 1 -->
+        <div class="section">
+          <div class="section-head">
+            <span class="step-num">1</span>
+            <h2 class="section-title">Identitas Pengaju</h2>
+          </div>
+          <div class="field">
+            <label for="nama">Nama Lengkap <span class="req">*</span></label>
+            <input type="text" id="nama" placeholder="Contoh: Budi Santoso" required autocomplete="name" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="email">Email Aktif <span class="req">*</span></label>
+              <input type="email" id="email" placeholder="nama@kantor.id" required autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="unit">Unit / Divisi <span class="req">*</span></label>
+              <input type="text" id="unit" list="unitList" placeholder="Pilih atau ketik unit" required />
+              <datalist id="unitList"></datalist>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blok 2 -->
+        <div class="section">
+          <div class="section-head">
+            <span class="step-num">2</span>
+            <h2 class="section-title">Detail Cuti</h2>
+          </div>
+          <div class="field">
+            <label for="jenisCuti">Jenis Cuti <span class="req">*</span></label>
+            <select id="jenisCuti" required>
+              <option value="Cuti Tahunan">Cuti Tahunan</option>
+              <option value="Cuti Sakit">Cuti Sakit</option>
+              <option value="Cuti Melahirkan">Cuti Melahirkan</option>
+              <option value="Izin Khusus">Izin Khusus</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="tglMulai">Tanggal Mulai <span class="req">*</span></label>
+              <input type="date" id="tglMulai" required class="tabular" />
+            </div>
+            <div class="field">
+              <label for="tglSelesai">Tanggal Selesai <span class="req">*</span></label>
+              <input type="date" id="tglSelesai" required class="tabular" />
+            </div>
+          </div>
+          <div class="duration-box" id="durationBox"></div>
+        </div>
+
+        <!-- Blok 3 -->
+        <div class="section">
+          <div class="section-head">
+            <span class="step-num">3</span>
+            <h2 class="section-title">Alasan &amp; Lampiran</h2>
+          </div>
+          <div class="field">
+            <label for="alasan">Alasan Pengajuan <span class="req">*</span></label>
+            <textarea id="alasan" placeholder="Jelaskan alasan cuti dan rencana serah terima singkat bila perlu..." required minlength="5"></textarea>
+            <div class="field-hint">
+              <span>Minimal 5 karakter</span>
+              <span class="tabular" id="charCount">0 karakter</span>
+            </div>
+          </div>
+
+          <div class="sick-note" id="sickNote">
+            Untuk <strong>Cuti Sakit lebih dari 2 hari kerja</strong>, sangat disarankan melampirkan surat keterangan dokter.
+          </div>
+
+          <div class="field">
+            <label for="fileInput">Lampiran Bukti <span class="opt">(Opsional — PDF/JPG/PNG/WEBP, maks. 3 MB)</span></label>
+            <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" hidden />
+            <div class="dropzone" id="dropzone" role="button" tabindex="0">
+              <div class="dropzone-title">Klik untuk pilih file lampiran</div>
+              <div class="dropzone-sub">Surat dokter, undangan, atau bukti pendukung lainnya</div>
+            </div>
+            <div class="file-preview" id="filePreview">
+              <span id="fileNameLabel"></span>
+              <button type="button" class="file-remove" id="removeFileBtn">Hapus</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn">Kirim Pengajuan Cuti</button>
+      </form>
+
+      <!-- LAYAR SUKSES -->
+      <div class="success-view" id="successView">
+        <div class="check-circle">✓</div>
+        <h2 style="font-size:20px;font-weight:800;">Pengajuan Berhasil Dikirim</h2>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:4px;">
+          Simpan kode tracking berikut untuk memantau status persetujuan.
+        </p>
+
+        <div class="alert warn" id="successEmailWarn" style="margin-top:14px;text-align:left;"></div>
+
+        <div class="code-box">
+          <div style="text-align:left;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);">Kode Tracking</div>
+            <div class="tracking-code tabular" id="resCode">CT-2026-0001</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="copyCodeBtn">Salin Kode</button>
+        </div>
+
+        <table class="summary-table" id="resSummary"></table>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-secondary" id="goTrackBtn">Cek Status Ini</button>
+          <button type="button" class="btn" id="newApplyBtn">Ajukan Lagi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: CEK STATUS -->
+    <section class="card hidden" id="panelStatus">
+      <h2 style="font-size:17px;font-weight:800;margin-bottom:4px;">Lacak Status Pengajuan</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">
+        Masukkan kombinasi Kode Tracking dan Email pengaju untuk melihat perkembangan terakhir.
+      </p>
+
+      <div class="alert" id="statusAlert"></div>
+
+      <form id="statusForm" novalidate>
+        <div class="grid-2">
+          <div class="field">
+            <label for="trackCode">Kode Tracking <span class="req">*</span></label>
+            <input type="text" id="trackCode" class="tabular" placeholder="CT-2026-0001" required style="text-transform:uppercase;" />
+          </div>
+          <div class="field">
+            <label for="trackEmail">Email Pengaju <span class="req">*</span></label>
+            <input type="email" id="trackEmail" placeholder="nama@kantor.id" required />
+          </div>
+        </div>
+        <button type="submit" class="btn" id="trackBtn" style="margin-top:6px;">Cek Status</button>
+      </form>
+
+      <div class="status-result" id="statusResult"></div>
+    </section>
+  </main>
+
+  <footer>
+    Data diproses otomatis melalui portal internal &bull; <a href="admin.html">Masuk Portal Admin</a>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script>
+    const CFG = window.APP_CONFIG || {};
+    const API_URL = String(CFG.API_URL || '').trim();
+    const MAX_FILE_BYTES = 3 * 1024 * 1024;
+    const ALLOWED_MIMES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+    const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    let holidaySet = new Set();
+    let selectedAttachment = null;
+    let lastSubmitted = null;
+
+    // Elements
+    const el = id => document.getElementById(id);
+
+    // Init branding & config guard
+    if (CFG.ORG_NAME) {
+      el('brandTitle').textContent = CFG.ORG_NAME;
+      document.title = `${CFG.ORG_NAME} — Pengajuan Cuti`;
+    }
+    if (CFG.ORG_SUBTITLE) el('brandSub').textContent = CFG.ORG_SUBTITLE;
+
+    const isConfigured = API_URL && /^https:\/\/script\.google\.com\//.test(API_URL);
+    if (!isConfigured) {
+      el('configBanner').style.display = 'block';
+    }
+
+    // Utilities
+    function escapeHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHref(url) {
+      const s = String(url || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+
+    function showToast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function parseYMD(ymd) {
+      const [y, m, d] = String(ymd).split('-').map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+
+    function toYMD(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }  function formatDateID(ymd) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd \vert{}\vert{} ''))) return String(ymd \vert{}\vert{} '-'); const [y, m, d] = ymd.split('-').map(Number); return `${d} ${MONTHS_ID[m - 1]}${y}`;
+    }
+
+    async function apiCall(payload) {
+      if (!isConfigured) {
+        throw new Error('URL API di config.js belum diisi dengan benar.');
+      }
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow'
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        throw new Error(json.error || 'Terjadi kesalahan pada server.');
+      }
+      return json;
+    }
+
+    function setLoading(btn, loading, loadingText, defaultText) {
+      btn.disabled = loading;
+      btn.innerHTML = loading ? `<span class="spinner"></span> ${escapeHtml(loadingText)}` : escapeHtml(defaultText); }  function showAlert(id, msg, type = 'error') { const box = el(id); if (!msg) { box.className = 'alert'; box.textContent = ''; return; } box.className = `alert ${type}`;
+      box.textContent = msg;
+    }
+
+    // Tabs
+    function switchTab(target) {
+      const isApply = target === 'apply';
+      el('tabApplyBtn').classList.toggle('active', isApply);
+      el('tabStatusBtn').classList.toggle('active', !isApply);
+      el('tabApplyBtn').setAttribute('aria-selected', String(isApply));
+      el('tabStatusBtn').setAttribute('aria-selected', String(!isApply));
+      el('panelApply').classList.toggle('hidden', !isApply);
+      el('panelStatus').classList.toggle('hidden', isApply);
+    }
+    el('tabApplyBtn').addEventListener('click', () => switchTab('apply'));
+    el('tabStatusBtn').addEventListener('click', () => switchTab('status'));
+
+    // Load metadata (jenis cuti, hari libur, unit suggestions)
+    async function loadMeta() {
+      if (!isConfigured) return;
+      try {
+        const meta = await apiCall({ action: 'meta' });
+        if (Array.isArray(meta.holidays)) {
+          holidaySet = new Set(meta.holidays);
+        }
+        if (Array.isArray(meta.jenisCuti) && meta.jenisCuti.length > 0) {
+          el('jenisCuti').innerHTML = meta.jenisCuti
+            .map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`)
+            .join('');
+        }
+        if (Array.isArray(meta.units) && meta.units.length > 0) {
+          el('unitList').innerHTML = meta.units
+            .map(u => `<option value="${escapeHtml(u)}"></option>`) .join(''); } updateDurationPreview(); } catch (err) { // Fallback diam-diam agar form tetap bisa dipakai } }  // Duration calculator function updateDurationPreview() { const start = el('tglMulai').value; const end = el('tglSelesai').value; const box = el('durationBox'); const jenis = el('jenisCuti').value; const sickNote = el('sickNote');  sickNote.style.display = 'none'; if (!start \vert{}\vert{} !end) { box.className = 'duration-box'; box.innerHTML = ''; return 0; } if (end < start) { box.className = 'duration-box error'; box.textContent = 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.'; return -1; }  const cur = parseYMD(start); const limit = parseYMD(end); let workDays = 0; let weekends = 0; let holidays = 0;  while (cur.getTime() <= limit.getTime()) { const dow = cur.getDay(); const key = toYMD(cur); if (dow === 0 \vert{}\vert{} dow === 6) { weekends++; } else if (holidaySet.has(key)) { holidays++; } else { workDays++; } cur.setDate(cur.getDate() + 1); }  if (workDays === 0) { box.className = 'duration-box error'; box.textContent = 'Rentang tanggal yang dipilih hanya berisi akhir pekan / hari libur nasional.'; return 0; }  const excludedParts = []; if (weekends > 0) excludedParts.push(`${weekends} hari akhir pekan`);
+      if (holidays > 0) excludedParts.push(`${holidays} hari libur nasional`);
+      const detail = excludedParts.length
+        ? `${excludedParts.join(' & ')} tidak dihitung`
+        : 'Seluruh tanggal merupakan hari kerja';
+
+      box.className = 'duration-box valid';
+      box.innerHTML = `
+        <div>
+          <div style="font-weight:700;">Estimasi Durasi Cuti</div>
+          <div style="font-size:12px;opacity:0.85;">${escapeHtml(detail)}</div>
+        </div>
+        <div class="duration-num tabular">${workDays} hari kerja</div>
+      `;
+
+      if (jenis === 'Cuti Sakit' && workDays > 2) {
+        sickNote.style.display = 'block';
+      }
+      return workDays;
+    }
+
+    el('tglMulai').addEventListener('change', () => {
+      if (!el('tglSelesai').value || el('tglSelesai').value < el('tglMulai').value) {
+        el('tglSelesai').value = el('tglMulai').value;
+      }
+      el('tglSelesai').min = el('tglMulai').value;
+      updateDurationPreview();
+    });
+    el('tglSelesai').addEventListener('change', updateDurationPreview);
+    el('jenisCuti').addEventListener('change', updateDurationPreview);
+    el('alasan').addEventListener('input', () => {
+      el('charCount').textContent = `${el('alasan').value.trim().length} karakter`;
+    });
+
+    // Attachment handling
+    el('dropzone').addEventListener('click', () => el('fileInput').click());
+    el('dropzone').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        el('fileInput').click();
+      }
+    });
+
+    el('fileInput').addEventListener('change', () => {
+      const file = el('fileInput').files[0];
+      if (!file) return;
+      if (file.size > MAX_FILE_BYTES) {
+        showAlert('formAlert', 'Ukuran file melebihi batas maksimal 3 MB.');
+        el('fileInput').value = '';
+        return;
+      }
+      if (!ALLOWED_MIMES.includes(file.type)) {
+        showAlert('formAlert', 'Format file harus PDF, JPG, PNG, atau WEBP.');
+        el('fileInput').value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        const base64 = result.includes(',') ? result.split(',')[1] : '';
+        selectedAttachment = { base64, mimeType: file.type, name: file.name, size: file.size };
+        el('fileNameLabel').textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+        el('filePreview').style.display = 'flex';
+        showAlert('formAlert', '');
+      };
+      reader.onerror = () => showAlert('formAlert', 'Gagal membaca file lampiran.');
+      reader.readAsDataURL(file);
+    });
+
+    el('removeFileBtn').addEventListener('click', () => {
+      selectedAttachment = null;
+      el('fileInput').value = '';
+      el('filePreview').style.display = 'none';
+    });
+
+    // Submit Leave Request
+    el('leaveForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      showAlert('formAlert', '');
+
+      const nama = el('nama').value.trim();
+      const email = el('email').value.trim().toLowerCase();
+      const unit = el('unit').value.trim();
+      const jenis_cuti = el('jenisCuti').value;
+      const tgl_mulai = el('tglMulai').value;
+      const tgl_selesai = el('tglSelesai').value;
+      const alasan = el('alasan').value.trim();
+      const website = el('website').value;
+
+      if (nama.length < 2) return showAlert('formAlert', 'Nama lengkap wajib diisi.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAlert('formAlert', 'Format email tidak valid.');
+      if (!unit) return showAlert('formAlert', 'Unit / Divisi wajib diisi.');
+      if (!tgl_mulai || !tgl_selesai) return showAlert('formAlert', 'Pilih tanggal mulai dan selesai cuti.');
+      if (alasan.length < 5) return showAlert('formAlert', 'Alasan pengajuan minimal 5 karakter.');
+
+      const workDays = updateDurationPreview();
+      if (workDays <= 0) return showAlert('formAlert', 'Periksa kembali rentang tanggal cuti (minimal 1 hari kerja).');
+
+      const payload = { action: 'submit', website, nama, email, unit, jenis_cuti, tgl_mulai, tgl_selesai, alasan };
+      if (selectedAttachment) {
+        payload.attachment = {
+          base64: selectedAttachment.base64,
+          mimeType: selectedAttachment.mimeType
+        };
+      }
+
+      const btn = el('submitBtn');
+      setLoading(btn, true, 'Mengirim pengajuan...', 'Kirim Pengajuan Cuti');
+      try {
+        const res = await apiCall(payload);
+        lastSubmitted = {
+          id_pengajuan: res.id_pengajuan,
+          email,
+          nama,
+          unit,
+          jenis_cuti,
+          tgl_mulai: res.tgl_mulai || tgl_mulai,
+          tgl_selesai: res.tgl_selesai || tgl_selesai,
+          jumlah_hari_kerja: res.jumlah_hari_kerja
+        };
+
+        el('resCode').textContent = res.id_pengajuan;
+        el('resSummary').innerHTML = `
+          <tr><td>Nama / Unit</td><td>${escapeHtml(nama)} (${escapeHtml(unit)})</td></tr>
+          <tr><td>Email Notifikasi</td><td>${escapeHtml(email)}</td></tr>
+          <tr><td>Jenis Cuti</td><td>${escapeHtml(jenis_cuti)}</td></tr>
+          <tr><td>Tanggal</td><td class="tabular">${formatDateID(lastSubmitted.tgl_mulai)} s.d.${formatDateID(lastSubmitted.tgl_selesai)}</td></tr>
+          <tr><td>Durasi</td><td class="tabular">${res.jumlah_hari_kerja} hari kerja</td></tr>
+          <tr><td>Status</td><td><span class="badge badge-PENDING">PENDING</span></td></tr>
+        `;
+
+        if (res.emailSent === false && res.emailWarning) {
+          showAlert('successEmailWarn', res.emailWarning, 'warn');
+        } else {
+          showAlert('successEmailWarn', '');
+        }
+
+        el('leaveForm').classList.add('hidden');
+        el('successView').style.display = 'block';
+        showToast(`Pengajuan ${res.id_pengajuan} berhasil dikirim.`);
+      } catch (err) {
+        showAlert('formAlert', err.message);
+      } finally {
+        setLoading(btn, false, 'Mengirim pengajuan...', 'Kirim Pengajuan Cuti');
+      }
+    });
+
+    el('copyCodeBtn').addEventListener('click', async () => {
+      const code = el('resCode').textContent.trim();
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast(`Kode ${code} disalin.`);
+      } catch {
+        showToast('Salin kode secara manual: ' + code);
+      }
+    });
+
+    el('goTrackBtn').addEventListener('click', () => {
+      if (!lastSubmitted) return;
+      el('trackCode').value = lastSubmitted.id_pengajuan;
+      el('trackEmail').value = lastSubmitted.email;
+      switchTab('status');
+      el('statusForm').requestSubmit();
+    });
+
+    el('newApplyBtn').addEventListener('click', () => {
+      el('leaveForm').reset();
+      selectedAttachment = null;
+      el('filePreview').style.display = 'none';
+      el('charCount').textContent = '0 karakter';
+      updateDurationPreview();
+      el('successView').style.display = 'none';
+      el('leaveForm').classList.remove('hidden');
+      showAlert('formAlert', '');
+    });
+
+    // Check Status
+    el('statusForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      showAlert('statusAlert', '');
+      const resultBox = el('statusResult');
+      resultBox.style.display = 'none';
+
+      const id_pengajuan = el('trackCode').value.trim().toUpperCase();
+      const email = el('trackEmail').value.trim().toLowerCase();
+      if (!id_pengajuan || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return showAlert('statusAlert', 'Masukkan Kode Tracking dan Email yang valid.');
+      }
+
+      const btn = el('trackBtn');
+      setLoading(btn, true, 'Mencari data...', 'Cek Status');
+      try {
+        const res = await apiCall({ action: 'status', id_pengajuan, email });
+        const d = res.data;
+        const step3Class = d.status === 'APPROVED' ? 'approved' : (d.status === 'REJECTED' ? 'rejected' : '');
+        const step3Label = d.status === 'APPROVED' ? 'Disetujui' : (d.status === 'REJECTED' ? 'Ditolak' : 'Keputusan');
+        const step2Class = d.status === 'PENDING' ? 'active' : 'done';
+        const pdfLink = safeHref(d.link_pdf_surat);
+
+        resultBox.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Kode Tracking</div>
+              <div class="tabular" style="font-size:18px;font-weight:800;color:var(--navy);">${escapeHtml(d.id_pengajuan)}</div>
+            </div>
+            <span class="badge badge-${escapeHtml(d.status)}">${escapeHtml(d.status)}</span>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="prog-step done">
+              <div class="prog-dot">1</div>
+              <div class="prog-label">Diajukan</div>
+            </div>
+            <div class="prog-step ${step2Class}">
+              <div class="prog-dot">2</div>
+              <div class="prog-label">Review HR</div>
+            </div>
+            <div class="prog-step ${step3Class}">
+              <div class="prog-dot">${d.status === 'APPROVED' ? '✓' : (d.status === 'REJECTED' ? '✕' : '3')}</div>
+              <div class="prog-label">${step3Label}</div>
+            </div>
+          </div>
+
+          <table class="summary-table">
+            <tr><td>Nama / Unit</td><td>${escapeHtml(d.nama)} (${escapeHtml(d.unit)})</td></tr>
+            <tr><td>Jenis Cuti</td><td>${escapeHtml(d.jenis_cuti)}</td></tr>
+            <tr><td>Tanggal</td><td class="tabular">${formatDateID(d.tgl_mulai)} s.d.${formatDateID(d.tgl_selesai)}</td></tr>
+            <tr><td>Durasi</td><td class="tabular">${d.jumlah_hari_kerja} hari kerja</td></tr>
+            <tr><td>Diajukan pada</td><td class="tabular">${escapeHtml(d.created_at \vert{}\vert{} '-')}</td></tr>${d.decided_at ? `<tr><td>Diputuskan pada</td><td class="tabular">${escapeHtml(d.decided_at)}</td></tr>` : ''}
+          </table>
+
+          ${d.catatan_admin ? `
+            <div class="note-box">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">Catatan Admin HR</div>
+              <div>${escapeHtml(d.catatan_admin)}</div>
+            </div>
+          ` : ''}
+
+          ${pdfLink ? `
+            <div style="margin-top:14px;">
+              <a href="${escapeHtml(pdfLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Unduh Surat Cuti (PDF)</a>
+            </div>
+          ` : ''}
+        `;
+        resultBox.style.display = 'block';
+      } catch (err) {
+        showAlert('statusAlert', err.message);
+      } finally {
+        setLoading(btn, false, 'Mencari data...', 'Cek Status');
+      }
+    });
+
+    loadMeta();
+  </script>
+</body>
+</html>
