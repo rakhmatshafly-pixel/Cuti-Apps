@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Portal Cuti HR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0A192F;
+      --navy-light: #162B4D;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --amber-bg: #FEF3C7;
+      --amber-text: #92400E;
+      --amber-border: #FDE68A;
+      --green: #059669;
+      --green-bg: #D1FAE5;
+      --green-text: #065F46;
+      --green-border: #A7F3D0;
+      --red: #DC2626;
+      --red-bg: #FEE2E2;
+      --red-text: #991B1B;
+      --red-border: #FECACA;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* LOGIN SCREEN */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 42%, var(--bg) 42%, var(--bg) 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(10, 25, 47, 0.12);
+    }
+    .login-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .login-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 2px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    label { font-size: 12.5px; font-weight: 600; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(10, 25, 47, 0.1);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    .pass-wrap { position: relative; }
+    .pass-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s, opacity 0.15s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-light); }
+    .btn-outline { background: #FFFFFF; color: var(--text); border: 1px solid #CBD5E1; }
+    .btn-outline:hover:not(:disabled) { background: #F1F5F9; }
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 12.5px;
+      padding: 7px 12px;
+    }
+    .btn-ghost-dark:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+    .btn-approve { background: var(--green); color: #FFFFFF; }
+    .btn-approve:hover:not(:disabled) { background: #047857; }
+    .btn-reject { background: var(--red); color: #FFFFFF; }
+    .btn-reject:hover:not(:disabled) { background: #B91C1C; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .w-full { width: 100%; }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert.error { display: block; background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red-text); }
+    .alert.warn { display: block; background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber-text); }
+
+    /* APP TOPBAR */
+    .topbar {
+      background: var(--navy);
+      color: #FFFFFF;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #1E3A5F;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #93C5FD;
+    }
+    .brand-name { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-role { font-size: 11.5px; color: rgba(255, 255, 255, 0.68); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .quota-pill {
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* MAIN CONTENT */
+    .main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px 20px 48px;
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .kpi-card:hover { border-color: #94A3B8; transform: translateY(-1px); }
+    .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .kpi-val { font-size: 28px; font-weight: 800; color: var(--navy); margin-top: 4px; line-height: 1.1; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .kpi-pending .kpi-val { color: #B45309; }
+    .kpi-approved .kpi-val { color: #047857; }
+    .kpi-rejected .kpi-val { color: #B91C1C; }
+
+    /* WORKSPACE TABS */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      border: none;
+      background: none;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-bottom: 2.5px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+    .nav-tab.active { color: var(--navy); border-bottom-color: var(--navy); }
+    .nav-tab:not(.active):hover { color: var(--text); }
+
+    /* PANEL */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .toolbar {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #FFFFFF;
+    }
+    .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-pill.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+    .toolbar-inputs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .toolbar-inputs input, .toolbar-inputs select {
+      width: auto;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    thead th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #F8FAFC;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 13px 16px;
+      border-bottom: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+    tbody tr.clickable { cursor: pointer; transition: background 0.12s; }
+    tbody tr.clickable:hover { background: #F8FAFC; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-PENDING { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-APPROVED { background: var(--green-bg); color: var(--green-text); }
+    .badge-REJECTED { background: var(--red-bg); color: var(--red-text); }
+    .flag-chip {
+      display: inline-block;
+      margin-top: 4px;
+      margin-right: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .flag-conflict { background: var(--amber-bg); color: var(--amber-text); }
+    .flag-quota { background: var(--red-bg); color: var(--red-text); }
+
+    /* MOBILE CARDS */
+    .mobile-list { display: none; padding: 12px; gap: 10px; flex-direction: column; }
+    .m-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .m-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .m-card-meta { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--muted);
+    }
+    .empty-state strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+
+    /* QUOTA BAR */
+    .quota-bar {
+      width: 96px;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .quota-bar-fill { height: 100%; background: var(--navy); border-radius: 999px; }
+    .quota-bar-fill.low { background: var(--red); }
+
+    /* CALENDAR */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-title { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px 4px;
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+    .cal-cell {
+      min-height: 82px;
+      padding: 6px;
+      border-right: 1px solid #F1F5F9;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .cal-cell:hover { background: #F8FAFC; }
+    .cal-cell.other { background: #FAFBFD; color: #CBD5E1; cursor: default; }
+    .cal-cell.weekend { background: #F8FAFC; }
+    .cal-cell.today .cal-day {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-day { font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+    .cal-event {
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-more { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .cal-upcoming { padding: 16px; }
+
+    /* SIDE DRAWER */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 80;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: 100%;
+      max-width: 460px;
+      background: #FFFFFF;
+      z-index: 90;
+      box-shadow: -8px 0 30px rgba(10, 25, 47, 0.16);
+      transform: translateX(100%);
+      transition: transform 0.24s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 18px 20px;
+      background: var(--navy);
+      color: #FFFFFF;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drawer-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .drawer-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .detail-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .detail-box.ok { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+    .detail-box.warn { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .detail-box.bad { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .detail-box.neutral { background: #F8FAFC; color: #475569; }
+    .kv { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; }
+    .kv td { padding: 8px 0; border-bottom: 1px solid #F1F5F9; vertical-align: top; }
+    .kv td:first-child { color: var(--muted); width: 38%; }
+    .kv td:last-child { font-weight: 600; }
+    .drawer-foot {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      background: #F8FAFC;
+    }
+    .decide-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .confirm-strip {
+      background: #FFFBEB;
+      border: 1px solid var(--amber-border);
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: var(--amber-text);
+      display: none;
+    }
+    .confirm-strip.open { display: block; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(10, 25, 47, 0.25);
+      transform: translateY(80px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 120;
+      max-width: calc(100vw - 40px);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.warn { background: #B45309; }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .table-wrap.desktop-only { display: none; }
+      .mobile-list { display: flex; }
+      .cal-cell { min-height: 54px; padding: 4px; }
+      .cal-event { display: none; }
+      .cal-dot-row { display: flex; gap: 3px; flex-wrap: wrap; }
+      .cal-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+      .toolbar-inputs { width: 100%; }
+      .toolbar-inputs input, .toolbar-inputs select { flex: 1; min-width: 120px; }
+      .drawer { max-width: 100%; height: 92vh; top: auto; bottom: 0; border-radius: 16px 16px 0 0; transform: translateY(100%); }
+      .drawer.open { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- VIEW 1: LOGIN -->
+  <section class="login-wrap" id="loginView">
+    <div class="login-card">
+      <div class="login-eyebrow" id="loginBrand">Portal Cuti HR</div>
+      <h1 class="login-title">Login Admin</h1>
+      <p style="font-size:13px;color:var(--muted);margin:4px 0 20px;">
+        Masuk untuk meninjau dan menyetujui pengajuan cuti pegawai.
+      </p>
+
+      <div class="alert" id="loginAlert"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input type="text" id="loginUser" placeholder="admin" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="loginPass" placeholder="••••••••" required autocomplete="current-password" style="padding-right:64px;" />
+            <button type="button" class="pass-toggle" id="togglePassBtn">Lihat</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" id="loginBtn" style="margin-top:6px;">Masuk Dashboard</button>
+      </form>
+
+      <div style="text-align:center;margin-top:18px;font-size:12.5px;">
+        <a href="index.html" style="color:var(--navy);font-weight:600;text-decoration:none;">← Kembali ke Form Pengajuan</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: DASHBOARD -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">HR</div>
+          <div>
+            <div class="brand-name" id="topBrand">Portal Cuti HR</div>
+            <div class="brand-role" id="adminLabel">Admin Dashboard</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="quota-pill tabular" id="emailQuotaPill" title="Sisa kuota email harian MailApp">Email: -</span>
+          <a id="sheetLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost-dark hidden">Buka Sheet</a>
+          <button type="button" class="btn btn-ghost-dark" id="refreshBtn">Refresh</button>
+          <a href="index.html" class="btn btn-ghost-dark">Form Publik</a>
+          <button type="button" class="btn btn-ghost-dark" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- KPI -->
+      <section class="kpi-grid">
+        <button type="button" class="kpi-card kpi-pending" data-jump="PENDING">
+          <div class="kpi-label">Menunggu Review</div>
+          <div class="kpi-val tabular" id="kpiPending">-</div>
+          <div class="kpi-sub">Status PENDING</div>
+        </button>
+        <button type="button" class="kpi-card kpi-approved" data-jump="APPROVED">
+          <div class="kpi-label">Disetujui Bulan Ini</div>
+          <div class="kpi-val tabular" id="kpiApproved">-</div>
+          <div class="kpi-sub">Mulai cuti bulan berjalan</div>
+        </button>
+        <button type="button" class="kpi-card" data-jump="CALENDAR">
+          <div class="kpi-label">Sedang Cuti Hari Ini</div>
+          <div class="kpi-val tabular" id="kpiToday">-</div>
+          <div class="kpi-sub">Pegawai berstatus APPROVED</div>
+        </button>
+        <button type="button" class="kpi-card kpi-rejected" data-jump="REJECTED">
+          <div class="kpi-label">Ditolak Bulan Ini</div>
+          <div class="kpi-val tabular" id="kpiRejected">-</div>
+          <div class="kpi-sub">Keputusan bulan berjalan</div>
+        </button>
+      </section>
+
+      <!-- Workspace Tabs -->
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab active" data-wtab="requests">Pengajuan Cuti</button>
+        <button type="button" class="nav-tab" data-wtab="employees">Sisa Cuti Pegawai</button>
+        <button type="button" class="nav-tab" data-wtab="calendar">Jadwal Cuti Tim</button>
+      </div>
+
+      <!-- TAB 1: REQUESTS -->
+      <section class="panel" id="wtab-requests">
+        <div class="toolbar">
+          <div class="pill-group" id="statusFilterPills">
+            <button type="button" class="filter-pill active" data-status="PENDING">Pending</button>
+            <button type="button" class="filter-pill" data-status="APPROVED">Approved</button>
+            <button type="button" class="filter-pill" data-status="REJECTED">Rejected</button>
+            <button type="button" class="filter-pill" data-status="ALL">Semua</button>
+          </div>
+          <div class="toolbar-inputs">
+            <input type="search" id="reqSearch" placeholder="Cari nama / kode..." />
+            <select id="reqUnitFilter"><option value="">Semua Unit</option></select>
+            <input type="month" id="reqMonthFilter" title="Filter bulan mulai cuti" />
+          </div>
+        </div>
+
+        <div class="table-wrap desktop-only">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Pegawai</th>
+                <th>Jenis Cuti</th>
+                <th>Rentang Tanggal</th>
+                <th>Durasi</th>
+                <th>Status &amp; Indikator</th>
+                <th style="text-align:right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="reqTableBody"></tbody>
+          </table>
+        </div>
+        <div class="mobile-list" id="reqMobileList"></div>
+        <div class="empty-state hidden" id="reqEmpty">
+          <strong>Tidak ada pengajuan di filter ini</strong>
+          Coba ubah filter status, unit, bulan, atau kata kunci pencarian.
+        </div>
+      </section>
+
+      <!-- TAB 2: EMPLOYEES -->
+      <section class="panel hidden" id="wtab-employees">
+        <div class="toolbar">
+          <div style="font-size:13.5px;font-weight:700;color:var(--navy);">Direktori Sisa Cuti Tahunan</div>
+          <div class="toolbar-inputs">
+            <input type="search" id="empSearch" placeholder="Cari nama / email / ID..." />
+            <select id="empUnitFilter"><option value="">Semua Unit</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama &amp; Email</th>
+                <th>Unit</th>
+                <th>Kuota</th>
+                <th>Terpakai</th>
+                <th>Sisa Cuti</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="empTableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state hidden" id="empEmpty">
+          <strong>Data pegawai belum tersedia</strong>
+          Tambahkan daftar pegawai di tab <code>Master_Pegawai</code> pada Google Sheets.
+        </div>
+      </section>
+
+      <!-- TAB 3: CALENDAR -->
+      <section class="panel hidden" id="wtab-calendar">
+        <div class="cal-header">
+          <button type="button" class="btn btn-outline btn-sm" id="calPrevBtn">← Sebelumnya</button>
+          <div class="cal-title" id="calTitle">Desember 2026</div>
+          <button type="button" class="btn btn-outline btn-sm" id="calNextBtn">Berikutnya →</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-upcoming">
+          <div style="font-size:13.5px;font-weight:800;color:var(--navy);margin-bottom:10px;" id="calListTitle">Daftar Cuti Disetujui Bulan Ini</div>
+          <div id="calList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SIDE DRAWER DETAIL -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="detailDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="tabular" id="dCode" style="font-size:12px;color:#93C5FD;font-weight:700;">CT-2026-0001</div>
+        <h2 id="dName" style="font-size:19px;font-weight:800;margin-top:2px;">Nama Pegawai</h2>
+        <div id="dSub" style="font-size:12.5px;color:rgba(255,255,255,0.75);">Unit &bull; Email</div>
+      </div>
+      <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Tutup">×</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+
+    <div class="drawer-foot" id="drawerFoot"></div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script>
+    const CFG = window.APP_CONFIG || {};
+    const API_URL = String(CFG.API_URL || '').trim();
+    const TOKEN_KEY = 'hr_cuti_admin_token';
+    const USER_KEY = 'hr_cuti_admin_user';
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const MONTHS_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    const state = {
+      token: sessionStorage.getItem(TOKEN_KEY) || '',
+      adminUser: sessionStorage.getItem(USER_KEY) || '',
+      items: [],
+      employees: [],
+      statusFilter: 'PENDING',
+      activeItem: null,
+      pendingAction: null,
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth()
+    };
+
+    const el = id => document.getElementById(id);
+
+    if (CFG.ORG_NAME) {
+      el('loginBrand').textContent = CFG.ORG_NAME;
+      el('topBrand').textContent = CFG.ORG_NAME;
+      document.title = `Admin — ${CFG.ORG_NAME}`;
+    }
+
+    function escapeHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHref(url) {
+      const s = String(url || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+
+    function formatDateID(ymd) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ''))) return String(ymd || '-');
+      const [y, m, d] = ymd.split('-').map(Number);
+      return `${d} ${MONTHS_SHORT[m - 1]} ${y}`;
+    }
+
+    function toYMD(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function showToast(msg, type = '') {
+      const t = el('toast');
+      t.textContent = msg;
+      t.className = `toast show ${type}`.trim();
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 3800);
+    }
+
+    function showLoginAlert(msg) {
+      const a = el('loginAlert');
+      if (!msg) { a.className = 'alert'; a.textContent = ''; return; }
+      a.className = 'alert error';
+      a.textContent = msg;
+    }
+
+    function setLoading(btn, loading, loadingText, defaultText) {
+      btn.disabled = loading;
+      btn.innerHTML = loading ? `<span class="spinner"></span> ${escapeHtml(loadingText)}` : escapeHtml(defaultText);
+    }
+
+    async function apiCall(payload) {
+      if (!API_URL || !/^https:\/\/script\.google\.com\//.test(API_URL)) {
+        throw new Error('API_URL di config.js belum dikonfigurasi.');
+      }
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow'
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        if (String(json.error || '').includes('UNAUTHORIZED')) {
+          clearSession('Sesi berakhir. Silakan login kembali.');
+        }
+        throw new Error(json.error || 'Terjadi kesalahan pada server.');
+      }
+      return json;
+    }
+
+    function clearSession(msg) {
+      state.token = '';
+      state.adminUser = '';
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(USER_KEY);
+      closeDrawer();
+      el('appView').classList.add('hidden');
+      el('loginView').classList.remove('hidden');
+      if (msg) showLoginAlert(msg);
+    }
+
+    // LOGIN
+    el('togglePassBtn').addEventListener('click', () => {
+      const inp = el('loginPass');
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      el('togglePassBtn').textContent = isPwd ? 'Tutup' : 'Lihat';
+    });
+
+    el('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      showLoginAlert('');
+      const username = el('loginUser').value.trim();
+      const password = el('loginPass').value;
+      const btn = el('loginBtn');
+      setLoading(btn, true, 'Memverifikasi...', 'Masuk Dashboard');
+      try {
+        const res = await apiCall({ action: 'login', username, password });
+        state.token = res.token;
+        state.adminUser = res.adminUser;
+        sessionStorage.setItem(TOKEN_KEY, res.token);
+        sessionStorage.setItem(USER_KEY, res.adminUser);
+        el('loginPass').value = '';
+        await enterDashboard();
+      } catch (err) {
+        showLoginAlert(err.message);
+      } finally {
+        setLoading(btn, false, 'Memverifikasi...', 'Masuk Dashboard');
+      }
+    });
+
+    async function enterDashboard() {
+      el('loginView').classList.add('hidden');
+      el('appView').classList.remove('hidden');
+      el('adminLabel').textContent = `Login sebagai: ${state.adminUser || 'admin'}`;
+      await loadDashboardData();
+    }
+
+    async function loadDashboardData() {
+      const btn = el('refreshBtn');
+      btn.disabled = true;
+      btn.textContent = 'Memuat...';
+      try {
+        const res = await apiCall({ action: 'list', token: state.token });
+        state.items = res.items || [];
+        state.employees = res.employees || [];
+        el('adminLabel').textContent = `Login sebagai: ${res.adminUser}`;
+        el('kpiPending').textContent = res.kpi.pending;
+        el('kpiApproved').textContent = res.kpi.approvedThisMonth;
+        el('kpiToday').textContent = res.kpi.onLeaveToday;
+        el('kpiRejected').textContent = res.kpi.rejectedThisMonth;
+        el('emailQuotaPill').textContent = `Kuota Email: ${res.remainingEmailQuota}`;
+
+        const sheetUrl = safeHref(res.sheetUrl);
+        if (sheetUrl) {
+          el('sheetLinkBtn').href = sheetUrl;
+          el('sheetLinkBtn').classList.remove('hidden');
+        }
+
+        populateUnitFilters();
+        renderRequests();
+        renderEmployees();
+        renderCalendar();
+      } catch (err) {
+        if (state.token) showToast(err.message, 'warn');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Refresh';
+      }
+    }
+
+    el('refreshBtn').addEventListener('click', loadDashboardData);
+    el('logoutBtn').addEventListener('click', async () => {
+      try { await apiCall({ action: 'logout', token: state.token }); } catch {}
+      clearSession('');
+    });
+
+    function populateUnitFilters() {
+      const units = [...new Set([
+        ...state.items.map(i => i.unit),
+        ...state.employees.map(e => e.unit)
+      ].filter(Boolean))].sort();
+
+      ['reqUnitFilter', 'empUnitFilter'].forEach(id => {
+        const prev = el(id).value;
+        el(id).innerHTML = `<option value="">Semua Unit</option>` +
+          units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+        el(id).value = units.includes(prev) ? prev : '';
+      });
+    }
+
+    // WORKSPACE TABS & KPI SHORTCUTS
+    function switchWorkspaceTab(name) {
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.wtab === name));
+      ['requests', 'employees', 'calendar'].forEach(t => el(`wtab-${t}`).classList.toggle('hidden', t !== name));
+      if (name === 'calendar') renderCalendar();
+    }
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchWorkspaceTab(btn.dataset.wtab));
+    });
+    document.querySelectorAll('.kpi-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const target = card.dataset.jump;
+        if (target === 'CALENDAR') return switchWorkspaceTab('calendar');
+        switchWorkspaceTab('requests');
+        setStatusFilter(target);
+      });
+    });
+
+    // REQUESTS FILTER & RENDER
+    function setStatusFilter(status) {
+      state.statusFilter = status;
+      document.querySelectorAll('#statusFilterPills .filter-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.status === status);
+      });
+      renderRequests();
+    }
+    document.querySelectorAll('#statusFilterPills .filter-pill').forEach(p => {
+      p.addEventListener('click', () => setStatusFilter(p.dataset.status));
+    });
+    el('reqSearch').addEventListener('input', renderRequests);
+    el('reqUnitFilter').addEventListener('change', renderRequests);
+    el('reqMonthFilter').addEventListener('change', renderRequests);
+
+    function renderRequests() {
+      const q = el('reqSearch').value.trim().toLowerCase();
+      const unit = el('reqUnitFilter').value;
+      const month = el('reqMonthFilter').value;
+
+      const filtered = state.items.filter(item => {
+        if (state.statusFilter !== 'ALL' && item.status !== state.statusFilter) return false;
+        if (unit && item.unit !== unit) return false;
+        if (month && !item.tgl_mulai.startsWith(month)) return false;
+        if (q) {
+          const hay = `${item.id_pengajuan} ${item.nama} ${item.email} ${item.unit} ${item.jenis_cuti}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = el('reqTableBody');
+      const mList = el('reqMobileList');
+      const empty = el('reqEmpty');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        mList.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(item => {
+        const flags = [];
+        if (item.status === 'PENDING' && item.conflicts && item.conflicts.length > 0) {
+          flags.push(`<span class="flag-chip flag-conflict">Bentrok ${item.conflicts.length} org</span>`);
+        }
+        if (item.status === 'PENDING' && item.quota && item.quota.terdaftar && item.quota.cukup === false) {
+          flags.push(`<span class="flag-chip flag-quota">Kuota kurang</span>`);
+        }
+        return `
+          <tr class="clickable" data-id="${escapeHtml(item.id_pengajuan)}">
+            <td class="tabular" style="font-weight:700;color:var(--navy);white-space:nowrap;">${escapeHtml(item.id_pengajuan)}</td>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(item.nama)}</div>
+              <div style="font-size:12px;color:var(--muted);">${escapeHtml(item.unit)}</div>
+            </td>
+            <td>${escapeHtml(item.jenis_cuti)}</td>
+            <td class="tabular" style="white-space:nowrap;">${formatDateID(item.tgl_mulai)} – ${formatDateID(item.tgl_selesai)}</td>
+            <td class="tabular" style="font-weight:700;white-space:nowrap;">${item.jumlah_hari_kerja} hr</td>
+            <td>
+              <div><span class="badge badge-${escapeHtml(item.status)}">${escapeHtml(item.status)}</span></div>
+              ${flags.join('')}
+            </td>
+            <td style="text-align:right;">
+              <button type="button" class="btn btn-outline btn-sm">${item.status === 'PENDING' ? 'Review' : 'Detail'}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mList.innerHTML = filtered.map(item => `
+        <div class="m-card" data-id="${escapeHtml(item.id_pengajuan)}">
+          <div class="m-card-top">
+            <div>
+              <div style="font-weight:800;font-size:14.5px;">${escapeHtml(item.nama)}</div>
+              <div class="tabular" style="font-size:11.5px;color:var(--muted);">${escapeHtml(item.id_pengajuan)} &bull; ${escapeHtml(item.unit)}</div>
+            </div>
+            <span class="badge badge-${escapeHtml(item.status)}">${escapeHtml(item.status)}</span>
+          </div>
+          <div class="m-card-meta tabular">
+            ${escapeHtml(item.jenis_cuti)} &bull; ${formatDateID(item.tgl_mulai)} – ${formatDateID(item.tgl_selesai)} (<strong>${item.jumlah_hari_kerja} hari</strong>)
+          </div>
+          ${(item.status === 'PENDING' && ((item.conflicts && item.conflicts.length) || (item.quota && item.quota.terdaftar && item.quota.cukup === false)))
+            ? `<div style="margin-top:6px;">
+                ${item.conflicts && item.conflicts.length ? `<span class="flag-chip flag-conflict">Bentrok ${item.conflicts.length} org</span>` : ''}
+                ${item.quota && item.quota.terdaftar && item.quota.cukup === false ? `<span class="flag-chip flag-quota">Kuota kurang</span>` : ''}
+               </div>`
+            : ''}
+        </div>
+      `).join('');
+
+      tbody.querySelectorAll('tr[data-id]').forEach(tr => {
+        tr.addEventListener('click', () => openDrawer(tr.dataset.id));
+      });
+      mList.querySelectorAll('.m-card[data-id]').forEach(card => {
+        card.addEventListener('click', () => openDrawer(card.dataset.id));
+      });
+    }
+
+    // EMPLOYEES RENDER
+    el('empSearch').addEventListener('input', renderEmployees);
+    el('empUnitFilter').addEventListener('change', renderEmployees);
+
+    function renderEmployees() {
+      const q = el('empSearch').value.trim().toLowerCase();
+      const unit = el('empUnitFilter').value;
+
+      const list = state.employees.filter(emp => {
+        if (unit && emp.unit !== unit) return false;
+        if (q) {
+          const hay = `${emp.id_pegawai} ${emp.nama} ${emp.email} ${emp.unit}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = el('empTableBody');
+      const empty = el('empEmpty');
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = list.map(emp => {
+        const pct = emp.kuota_tahunan > 0 ? Math.min(100, Math.max(0, Math.round((emp.sisa_cuti / emp.kuota_tahunan) * 100))) : 0;
+        const low = emp.sisa_cuti <= 2;
+        return `
+          <tr>
+            <td class="tabular" style="font-weight:700;color:var(--navy);">${escapeHtml(emp.id_pegawai)}</td>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(emp.nama)}</div>
+              <div style="font-size:12px;color:var(--muted);">${escapeHtml(emp.email)}</div>
+            </td>
+            <td>${escapeHtml(emp.unit)}</td>
+            <td class="tabular">${emp.kuota_tahunan} hr</td>
+            <td class="tabular">${emp.terpakai} hr</td>
+            <td class="tabular">
+              <div style="font-weight:800;color:${low ? 'var(--red-text)' : 'var(--text)'};">${emp.sisa_cuti} hr</div>
+              <div class="quota-bar"><div class="quota-bar-fill ${low ? 'low' : ''}" style="width:${pct}%;"></div></div>
+            </td>
+            <td><span class="badge ${emp.aktif ? 'badge-APPROVED' : 'badge-REJECTED'}">${emp.aktif ? 'Aktif' : 'Nonaktif'}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // CALENDAR RENDER
+    el('calPrevBtn').addEventListener('click', () => {
+      state.calMonth--;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      renderCalendar();
+    });
+    el('calNextBtn').addEventListener('click', () => {
+      state.calMonth++;
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderCalendar();
+    });
+
+    function renderCalendar() {
+      const y = state.calYear;
+      const m = state.calMonth;
+      el('calTitle').textContent = `${MONTHS_FULL[m]} ${y}`;
+      const monthPrefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+      const todayStr = toYMD(new Date());
+
+      const approvedInMonth = state.items.filter(it =>
+        it.status === 'APPROVED' &&
+        it.tgl_mulai <= `${monthPrefix}-31` &&
+        it.tgl_selesai >= `${monthPrefix}-01`
+      );
+
+      const dows = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+      const firstDow = (new Date(y, m, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell other"></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+        const dow = new Date(y, m, day).getDay();
+        const isWknd = dow === 0 || dow === 6;
+        const hits = approvedInMonth.filter(it => it.tgl_mulai <= ymd && ymd <= it.tgl_selesai);
+        const cls = ['cal-cell', isWknd ? 'weekend' : '', ymd === todayStr ? 'today' : ''].filter(Boolean).join(' ');
+
+        html += `
+          <div class="${cls}" data-ymd="${ymd}">
+            <div class="cal-day tabular">${day}</div>
+            ${hits.slice(0, 2).map(h => `<div class="cal-event">${escapeHtml(h.nama.split(' ')[0])}</div>`).join('')}
+            ${hits.length > 2 ? `<div class="cal-more">+${hits.length - 2} lagi</div>` : ''}
+            ${hits.length > 0 ? `<div class="cal-dot-row hidden">${hits.map(() => `<span class="cal-dot"></span>`).join('')}</div>` : ''}
+          </div>
+        `;
+      }
+      const totalCells = firstDow + daysInMonth;
+      const rem = (7 - (totalCells % 7)) % 7;
+      for (let i = 0; i < rem; i++) html += `<div class="cal-cell other"></div>`;
+
+      el('calGrid').innerHTML = html;
+
+      // Mobile dots visibility handled via JS match
+      if (window.innerWidth <= 720) {
+        el('calGrid').querySelectorAll('.cal-dot-row').forEach(r => r.classList.remove('hidden'));
+      }
+
+      el('calListTitle').textContent = `Daftar Cuti Disetujui — ${MONTHS_FULL[m]} ${y}`;
+      if (approvedInMonth.length === 0) {
+        el('calList').innerHTML = `<div style="font-size:13px;color:var(--muted);">Belum ada cuti yang disetujui pada bulan ini.</div>`;
+      } else {
+        el('calList').innerHTML = approvedInMonth.map(it => `
+          <div class="m-card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;" data-open="${escapeHtml(it.id_pengajuan)}">
+            <div>
+              <strong>${escapeHtml(it.nama)}</strong> <span style="color:var(--muted);font-size:12.5px;">(${escapeHtml(it.unit)})</span>
+              <div class="tabular" style="font-size:12.5px;color:var(--muted);">${escapeHtml(it.jenis_cuti)} &bull; ${formatDateID(it.tgl_mulai)} s.d. ${formatDateID(it.tgl_selesai)} (${it.jumlah_hari_kerja} hr)</div>
+            </div>
+            <span class="badge badge-APPROVED">APPROVED</span>
+          </div>
+        `).join('');
+        el('calList').querySelectorAll('[data-open]').forEach(node => {
+          node.addEventListener('click', () => openDrawer(node.dataset.open));
+        });
+      }
+
+      el('calGrid').querySelectorAll('.cal-cell[data-ymd]').forEach(cell => {
+        cell.addEventListener('click', () => {
+          const ymd = cell.dataset.ymd;
+          const hits = approvedInMonth.filter(it => it.tgl_mulai <= ymd && ymd <= it.tgl_selesai);
+          if (hits.length === 1) {
+            openDrawer(hits[0].id_pengajuan);
+          } else if (hits.length > 1) {
+            showToast(`${formatDateID(ymd)}: ${hits.map(h => h.nama).join(', ')}`);
+          }
+        });
+      });
+    }
+
+    // SIDE DRAWER
+    function openDrawer(id) {
+      const item = state.items.find(x => x.id_pengajuan === id);
+      if (!item) return;
+      state.activeItem = item;
+      state.pendingAction = null;
+
+      el('dCode').textContent = item.id_pengajuan;
+      el('dName').textContent = item.nama;
+      el('dSub').textContent = `${item.unit} • ${item.email}`;
+
+      // Quota Box
+      let quotaHtml = '';
+      if (item.quota && item.quota.terdaftar) {
+        const isAnnual = item.jenis_cuti === 'Cuti Tahunan';
+        if (isAnnual && item.quota.cukup === false) {
+          quotaHtml = `<div class="detail-box bad"><strong>Kuota Cuti Tahunan Tidak Cukup</strong><br/>Sisa saat ini <strong>${item.quota.sisa_cuti} hari</strong> (dari ${item.quota.kuota_tahunan}), sementara pengajuan membutuhkan <strong>${item.jumlah_hari_kerja} hari</strong>.</div>`;
+        } else {
+          quotaHtml = `<div class="detail-box ok"><strong>Kuota Aman</strong> — Sisa cuti tahunan: <strong>${item.quota.sisa_cuti} / ${item.quota.kuota_tahunan} hari</strong> (terpakai ${item.quota.terpakai} hr).</div>`;
+        }
+      } else {
+        quotaHtml = `<div class="detail-box neutral">Email belum terdaftar di <code>Master_Pegawai</code>, sehingga pengecekan sisa kuota dilewati.</div>`;
+      }
+
+      // Conflict Box
+      let conflictHtml = '';
+      if (item.conflicts && item.conflicts.length > 0) {
+        conflictHtml = `
+          <div class="detail-box warn">
+            <strong>Potensi Bentrok Jadwal di Unit ${escapeHtml(item.unit)}</strong>
+            <ul style="margin:6px 0 0 18px;">
+              ${item.conflicts.map(c => `<li><strong>${escapeHtml(c.nama)}</strong> (${formatDateID(c.tgl_mulai)} – ${formatDateID(c.tgl_selesai)})</li>`).join('')}
+            </ul>
+          </div>`;
+      } else {
+        conflictHtml = `<div class="detail-box neutral">Tidak ada jadwal cuti disetujui lain yang beririsan di unit ${escapeHtml(item.unit)}.</div>`;
+      }
+
+      const attachUrl = safeHref(item.link_lampiran);
+      const pdfUrl = safeHref(item.link_pdf_surat);
+
+      el('drawerBody').innerHTML = `
+        <div style="margin-bottom:14px;">
+          <span class="badge badge-${escapeHtml(item.status)}">${escapeHtml(item.status)}</span>
+        </div>
+
+        ${quotaHtml}
+        ${conflictHtml}
+
+        <table class="kv">
+          <tr><td>Jenis Cuti</td><td>${escapeHtml(item.jenis_cuti)}</td></tr>
+          <tr><td>Tanggal</td><td class="tabular">${formatDateID(item.tgl_mulai)} s.d. ${formatDateID(item.tgl_selesai)}</td></tr>
+          <tr><td>Durasi</td><td class="tabular">${item.jumlah_hari_kerja} hari kerja</td></tr>
+          <tr><td>Diajukan pada</td><td class="tabular">${escapeHtml(item.created_at || '-')}</td></tr>
+          <tr><td>Alasan</td><td style="font-weight:500;">${escapeHtml(item.alasan)}</td></tr>
+          ${attachUrl ? `<tr><td>Lampiran</td><td><a href="${escapeHtml(attachUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-weight:700;">Buka File Lampiran ↗</a></td></tr>` : ''}
+          ${pdfUrl ? `<tr><td>Surat Cuti PDF</td><td><a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-weight:700;">Unduh PDF ↗</a></td></tr>` : ''}
+        </table>
+
+        ${item.status !== 'PENDING' ? `
+          <div class="detail-box neutral">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Riwayat Keputusan</div>
+            <div>Diputuskan oleh <strong>${escapeHtml(item.decided_by || '-')}</strong> pada <span class="tabular">${escapeHtml(item.decided_at || '-')}</span></div>
+            <div style="margin-top:6px;"><strong>Catatan:</strong> ${escapeHtml(item.catatan_admin || '-')}</div>
+          </div>
+        ` : ''}
+      `;
+
+      if (item.status === 'PENDING') {
+        el('drawerFoot').innerHTML = `
+          <div class="field" style="margin-bottom:10px;">
+            <label for="adminNoteInput">Catatan Admin <span style="font-weight:500;color:var(--muted);">(wajib saat Tolak)</span></label>
+            <textarea id="adminNoteInput" placeholder="Tambahkan catatan persetujuan atau alasan penolakan..."></textarea>
+          </div>
+          <div class="alert" id="drawerAlert"></div>
+          <div class="decide-actions" id="decideActions">
+            <button type="button" class="btn btn-reject" id="askRejectBtn">Tolak</button>
+            <button type="button" class="btn btn-approve" id="askApproveBtn">Setujui</button>
+          </div>
+          <div class="confirm-strip" id="confirmStrip">
+            <div id="confirmText" style="font-weight:600;margin-bottom:10px;"></div>
+            <div class="decide-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="cancelDecideBtn">Batal</button>
+              <button type="button" class="btn btn-primary btn-sm" id="confirmDecideBtn">Ya, Kirim</button>
+            </div>
+          </div>
+        `;
+
+        el('askApproveBtn').addEventListener('click', () => startConfirm('APPROVED'));
+        el('askRejectBtn').addEventListener('click', () => startConfirm('REJECTED'));
+        el('cancelDecideBtn').addEventListener('click', () => {
+          state.pendingAction = null;
+          el('confirmStrip').classList.remove('open');
+          el('decideActions').classList.remove('hidden');
+        });
+        el('confirmDecideBtn').addEventListener('click', executeDecision);
+      } else {
+        el('drawerFoot').innerHTML = `
+          <button type="button" class="btn btn-outline w-full" id="closeOnlyBtn">Tutup Panel</button>
+        `;
+        el('closeOnlyBtn').addEventListener('click', closeDrawer);
+      }
+
+      el('drawerBackdrop').classList.add('open');
+      el('detailDrawer').classList.add('open');
+      el('detailDrawer').setAttribute('aria-hidden', 'false');
+    }
+
+    function startConfirm(decision) {
+      const alertBox = el('drawerAlert');
+      alertBox.className = 'alert';
+      const note = el('adminNoteInput').value.trim();
+
+      if (decision === 'REJECTED' && note.length < 3) {
+        alertBox.className = 'alert error';
+        alertBox.textContent = 'Isi alasan penolakan minimal 3 karakter sebelum menolak.';
+        el('adminNoteInput').focus();
+        return;
+      }
+
+      state.pendingAction = decision;
+      el('confirmText').textContent = decision === 'APPROVED'
+        ? `Yakin MENYETUJUI ${state.activeItem.id_pengajuan}? Email konfirmasi otomatis dikirim ke ${state.activeItem.email}.`
+        : `Yakin MENOLAK ${state.activeItem.id_pengajuan}? Email alasan penolakan otomatis dikirim ke ${state.activeItem.email}.`;
+
+      el('decideActions').classList.add('hidden');
+      el('confirmStrip').classList.add('open');
+    }
+
+    async function executeDecision() {
+      if (!state.activeItem || !state.pendingAction) return;
+      const btn = el('confirmDecideBtn');
+      const note = el('adminNoteInput').value.trim();
+      const alertBox = el('drawerAlert');
+      alertBox.className = 'alert';
+
+      setLoading(btn, true, 'Menyimpan...', 'Ya, Kirim');
+      try {
+        const res = await apiCall({
+          action: 'decide',
+          token: state.token,
+          id_pengajuan: state.activeItem.id_pengajuan,
+          decision: state.pendingAction,
+          catatan_admin: note
+        });
+        const label = state.pendingAction === 'APPROVED' ? 'disetujui' : 'ditolak';
+        closeDrawer();
+        if (res.emailSent === false && res.emailWarning) {
+          showToast(res.emailWarning, 'warn');
+        } else {
+          showToast(`Pengajuan ${res.id_pengajuan} ${label} & email terkirim.`);
+        }
+        await loadDashboardData();
+      } catch (err) {
+        alertBox.className = 'alert error';
+        alertBox.textContent = err.message;
+        setLoading(btn, false, 'Menyimpan...', 'Ya, Kirim');
+      }
+    }
+
+    function closeDrawer() {
+      el('drawerBackdrop').classList.remove('open');
+      el('detailDrawer').classList.remove('open');
+      el('detailDrawer').setAttribute('aria-hidden', 'true');
+      state.activeItem = null;
+      state.pendingAction = null;
+    }
+
+    el('drawerCloseBtn').addEventListener('click', closeDrawer);
+    el('drawerBackdrop').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    // Auto-restore session if token exists
+    if (state.token) {
+      enterDashboard();
+    }
+  </script>
+</body>
+</html>
