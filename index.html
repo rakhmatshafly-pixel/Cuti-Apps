@@ -285,6 +285,21 @@
     }
 
     /* Dropzone */
+    .dropzone-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    .file-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+      font-size: 0;
+    }
     .dropzone {
       border: 1.5px dashed #CBD5E1;
       border-radius: 10px;
@@ -294,9 +309,14 @@
       background: #F8FAFC;
       transition: border-color 0.15s, background 0.15s;
     }
-    .dropzone:hover {
+    .dropzone-wrap:hover .dropzone,
+    .dropzone-wrap.dragover .dropzone {
       border-color: var(--navy);
       background: #F1F5F9;
+    }
+    .file-overlay:focus-visible + .dropzone {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(10, 25, 47, 0.1);
     }
     .dropzone-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
     .dropzone-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -635,10 +655,12 @@
 
           <div class="field">
             <label for="fileInput">Lampiran Bukti <span class="opt">(Opsional — PDF/JPG/PNG/WEBP, maks. 3 MB)</span></label>
-            <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" hidden />
-            <div class="dropzone" id="dropzone" role="button" tabindex="0">
-              <div class="dropzone-title">Klik untuk pilih file lampiran</div>
-              <div class="dropzone-sub">Surat dokter, undangan, atau bukti pendukung lainnya</div>
+            <div class="dropzone-wrap" id="dropzoneWrap">
+              <input type="file" id="fileInput" class="file-overlay" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" aria-label="Pilih file lampiran bukti" title="Klik atau seret file ke sini" />
+              <div class="dropzone" id="dropzone">
+                <div class="dropzone-title">Klik atau seret file ke sini untuk melampirkan</div>
+                <div class="dropzone-sub">Surat dokter, undangan, atau bukti pendukung lainnya</div>
+              </div>
             </div>
             <div class="file-preview" id="filePreview">
               <span id="fileNameLabel"></span>
@@ -766,7 +788,13 @@
     }
 
     function toYMD(date) {
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }  function formatDateID(ymd) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd \vert{}\vert{} ''))) return String(ymd \vert{}\vert{} '-'); const [y, m, d] = ymd.split('-').map(Number); return `${d} ${MONTHS_ID[m - 1]}${y}`;
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateID(ymd) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ''))) return String(ymd || '-');
+      const [y, m, d] = ymd.split('-').map(Number);
+      return `${d} ${MONTHS_ID[m - 1]} ${y}`;
     }
 
     async function apiCall(payload) {
@@ -788,7 +816,19 @@
 
     function setLoading(btn, loading, loadingText, defaultText) {
       btn.disabled = loading;
-      btn.innerHTML = loading ? `<span class="spinner"></span> ${escapeHtml(loadingText)}` : escapeHtml(defaultText); }  function showAlert(id, msg, type = 'error') { const box = el(id); if (!msg) { box.className = 'alert'; box.textContent = ''; return; } box.className = `alert ${type}`;
+      btn.innerHTML = loading
+        ? `<span class="spinner"></span> ${escapeHtml(loadingText)}`
+        : escapeHtml(defaultText);
+    }
+
+    function showAlert(id, msg, type = 'error') {
+      const box = el(id);
+      if (!msg) {
+        box.className = 'alert';
+        box.textContent = '';
+        return;
+      }
+      box.className = `alert ${type}`;
       box.textContent = msg;
     }
 
@@ -820,7 +860,62 @@
         }
         if (Array.isArray(meta.units) && meta.units.length > 0) {
           el('unitList').innerHTML = meta.units
-            .map(u => `<option value="${escapeHtml(u)}"></option>`) .join(''); } updateDurationPreview(); } catch (err) { // Fallback diam-diam agar form tetap bisa dipakai } }  // Duration calculator function updateDurationPreview() { const start = el('tglMulai').value; const end = el('tglSelesai').value; const box = el('durationBox'); const jenis = el('jenisCuti').value; const sickNote = el('sickNote');  sickNote.style.display = 'none'; if (!start \vert{}\vert{} !end) { box.className = 'duration-box'; box.innerHTML = ''; return 0; } if (end < start) { box.className = 'duration-box error'; box.textContent = 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.'; return -1; }  const cur = parseYMD(start); const limit = parseYMD(end); let workDays = 0; let weekends = 0; let holidays = 0;  while (cur.getTime() <= limit.getTime()) { const dow = cur.getDay(); const key = toYMD(cur); if (dow === 0 \vert{}\vert{} dow === 6) { weekends++; } else if (holidaySet.has(key)) { holidays++; } else { workDays++; } cur.setDate(cur.getDate() + 1); }  if (workDays === 0) { box.className = 'duration-box error'; box.textContent = 'Rentang tanggal yang dipilih hanya berisi akhir pekan / hari libur nasional.'; return 0; }  const excludedParts = []; if (weekends > 0) excludedParts.push(`${weekends} hari akhir pekan`);
+            .map(u => `<option value="${escapeHtml(u)}"></option>`)
+            .join('');
+        }
+        updateDurationPreview();
+      } catch (err) {
+        // Fallback diam-diam agar form tetap bisa dipakai
+      }
+    }
+
+    // Duration calculator
+    function updateDurationPreview() {
+      const start = el('tglMulai').value;
+      const end = el('tglSelesai').value;
+      const box = el('durationBox');
+      const jenis = el('jenisCuti').value;
+      const sickNote = el('sickNote');
+
+      sickNote.style.display = 'none';
+      if (!start || !end) {
+        box.className = 'duration-box';
+        box.innerHTML = '';
+        return 0;
+      }
+      if (end < start) {
+        box.className = 'duration-box error';
+        box.textContent = 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.';
+        return -1;
+      }
+
+      const cur = parseYMD(start);
+      const limit = parseYMD(end);
+      let workDays = 0;
+      let weekends = 0;
+      let holidays = 0;
+
+      while (cur.getTime() <= limit.getTime()) {
+        const dow = cur.getDay();
+        const key = toYMD(cur);
+        if (dow === 0 || dow === 6) {
+          weekends++;
+        } else if (holidaySet.has(key)) {
+          holidays++;
+        } else {
+          workDays++;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      if (workDays === 0) {
+        box.className = 'duration-box error';
+        box.textContent = 'Rentang tanggal yang dipilih hanya berisi akhir pekan / hari libur nasional.';
+        return 0;
+      }
+
+      const excludedParts = [];
+      if (weekends > 0) excludedParts.push(`${weekends} hari akhir pekan`);
       if (holidays > 0) excludedParts.push(`${holidays} hari libur nasional`);
       const detail = excludedParts.length
         ? `${excludedParts.join(' & ')} tidak dihitung`
@@ -854,25 +949,46 @@
       el('charCount').textContent = `${el('alasan').value.trim().length} karakter`;
     });
 
-    // Attachment handling
-    el('dropzone').addEventListener('click', () => el('fileInput').click());
-    el('dropzone').addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        el('fileInput').click();
-      }
+    // Attachment handling (native overlay + drag & drop + fallback ekstensi)
+    function resolveMimeType(file) {
+      const raw = String(file.type || '').toLowerCase();
+      if (raw === 'image/jpg') return 'image/jpeg';
+      if (ALLOWED_MIMES.includes(raw)) return raw;
+      const ext = String(file.name || '').split('.').pop().toLowerCase();
+      const map = {
+        pdf: 'application/pdf',
+        jpg: 'image/jpeg',
+        jpeg: 'image/jpeg',
+        png: 'image/png',
+        webp: 'image/webp'
+      };
+      return map[ext] || '';
+    }
+
+    const dropzoneWrap = el('dropzoneWrap');
+    ['dragenter', 'dragover'].forEach(evt => {
+      el('fileInput').addEventListener(evt, () => dropzoneWrap.classList.add('dragover'));
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      el('fileInput').addEventListener(evt, () => dropzoneWrap.classList.remove('dragover'));
     });
 
     el('fileInput').addEventListener('change', () => {
       const file = el('fileInput').files[0];
       if (!file) return;
-      if (file.size > MAX_FILE_BYTES) {
-        showAlert('formAlert', 'Ukuran file melebihi batas maksimal 3 MB.');
+
+      const mimeType = resolveMimeType(file);
+      if (!mimeType) {
+        const msg = 'Format file harus PDF, JPG, PNG, atau WEBP.';
+        showAlert('formAlert', msg);
+        showToast(msg);
         el('fileInput').value = '';
         return;
       }
-      if (!ALLOWED_MIMES.includes(file.type)) {
-        showAlert('formAlert', 'Format file harus PDF, JPG, PNG, atau WEBP.');
+      if (file.size > MAX_FILE_BYTES) {
+        const msg = 'Ukuran file melebihi batas maksimal 3 MB.';
+        showAlert('formAlert', msg);
+        showToast(msg);
         el('fileInput').value = '';
         return;
       }
@@ -881,12 +997,16 @@
       reader.onload = () => {
         const result = String(reader.result || '');
         const base64 = result.includes(',') ? result.split(',')[1] : '';
-        selectedAttachment = { base64, mimeType: file.type, name: file.name, size: file.size };
+        selectedAttachment = { base64, mimeType, name: file.name, size: file.size };
         el('fileNameLabel').textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
         el('filePreview').style.display = 'flex';
         showAlert('formAlert', '');
+        showToast(`Lampiran siap: ${file.name}`);
       };
-      reader.onerror = () => showAlert('formAlert', 'Gagal membaca file lampiran.');
+      reader.onerror = () => {
+        showAlert('formAlert', 'Gagal membaca file lampiran.');
+        showToast('Gagal membaca file lampiran.');
+      };
       reader.readAsDataURL(file);
     });
 
@@ -947,7 +1067,7 @@
           <tr><td>Nama / Unit</td><td>${escapeHtml(nama)} (${escapeHtml(unit)})</td></tr>
           <tr><td>Email Notifikasi</td><td>${escapeHtml(email)}</td></tr>
           <tr><td>Jenis Cuti</td><td>${escapeHtml(jenis_cuti)}</td></tr>
-          <tr><td>Tanggal</td><td class="tabular">${formatDateID(lastSubmitted.tgl_mulai)} s.d.${formatDateID(lastSubmitted.tgl_selesai)}</td></tr>
+          <tr><td>Tanggal</td><td class="tabular">${formatDateID(lastSubmitted.tgl_mulai)} s.d. ${formatDateID(lastSubmitted.tgl_selesai)}</td></tr>
           <tr><td>Durasi</td><td class="tabular">${res.jumlah_hari_kerja} hari kerja</td></tr>
           <tr><td>Status</td><td><span class="badge badge-PENDING">PENDING</span></td></tr>
         `;
@@ -989,6 +1109,7 @@
     el('newApplyBtn').addEventListener('click', () => {
       el('leaveForm').reset();
       selectedAttachment = null;
+      el('fileInput').value = '';
       el('filePreview').style.display = 'none';
       el('charCount').textContent = '0 karakter';
       updateDurationPreview();
@@ -1047,9 +1168,10 @@
           <table class="summary-table">
             <tr><td>Nama / Unit</td><td>${escapeHtml(d.nama)} (${escapeHtml(d.unit)})</td></tr>
             <tr><td>Jenis Cuti</td><td>${escapeHtml(d.jenis_cuti)}</td></tr>
-            <tr><td>Tanggal</td><td class="tabular">${formatDateID(d.tgl_mulai)} s.d.${formatDateID(d.tgl_selesai)}</td></tr>
+            <tr><td>Tanggal</td><td class="tabular">${formatDateID(d.tgl_mulai)} s.d. ${formatDateID(d.tgl_selesai)}</td></tr>
             <tr><td>Durasi</td><td class="tabular">${d.jumlah_hari_kerja} hari kerja</td></tr>
-            <tr><td>Diajukan pada</td><td class="tabular">${escapeHtml(d.created_at \vert{}\vert{} '-')}</td></tr>${d.decided_at ? `<tr><td>Diputuskan pada</td><td class="tabular">${escapeHtml(d.decided_at)}</td></tr>` : ''}
+            <tr><td>Diajukan pada</td><td class="tabular">${escapeHtml(d.created_at || '-')}</td></tr>
+            ${d.decided_at ? `<tr><td>Diputuskan pada</td><td class="tabular">${escapeHtml(d.decided_at)}</td></tr>` : ''}
           </table>
 
           ${d.catatan_admin ? `
