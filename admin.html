@@ -1401,4 +1401,39 @@
           catatan_admin: note
         });
         const label = state.pendingAction === 'APPROVED' ? 'disetujui' : 'ditolak';
-        closeDrawer
+        closeDrawer();
+        if (res.emailSent === false && res.emailWarning) {
+          showToast(res.emailWarning, 'warn');
+        } else {
+          showToast(`Pengajuan ${res.id_pengajuan} ${label} & email terkirim.`);
+        }
+        await loadDashboardData();
+      } catch (err) {
+        if (!state.token) return;
+        alertBox.className = 'alert error';
+        alertBox.textContent = err.message;
+        setLoading(btn, false, 'Menyimpan...', 'Ya, Kirim');
+      }
+    }
+
+    function closeDrawer() {
+      el('drawerBackdrop').classList.remove('open');
+      el('detailDrawer').classList.remove('open');
+      el('detailDrawer').setAttribute('aria-hidden', 'true');
+      state.activeItem = null;
+      state.pendingAction = null;
+    }
+
+    el('drawerCloseBtn').addEventListener('click', closeDrawer);
+    el('drawerBackdrop').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    // Auto-restore session if token exists
+    if (state.token) {
+      enterDashboard();
+    }
+  </script>
+</body>
+</html>
